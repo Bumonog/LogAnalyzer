@@ -9,11 +9,11 @@ def test_analyze_logs():
     """Проверка подсчёта статистики."""
 
     entries = [
-        LogEntry(None, "INFO", "Application started"),
-        LogEntry(None, "WARNING", "High memory usage"),
-        LogEntry(None, "ERROR", "Database error"),
-        LogEntry(None, "CRITICAL", "Server unavailable"),
-        LogEntry(None, "ERROR", "Database error"),
+        LogEntry(timestamp, "INFO", "Application started"),
+        LogEntry(timestamp, "WARNING", "High memory usage"),
+        LogEntry(timestamp, "ERROR", "Database error"),
+        LogEntry(timestamp, "CRITICAL", "Server unavailable"),
+        LogEntry(timestamp, "ERROR", "Database error"),
     ]
 
     result = analyze_logs(entries=entries)
@@ -28,9 +28,9 @@ def test_get_top_errors():
     """Проверка поиска наиболее частых ошибок."""
 
     entries = [
-        LogEntry(None, "ERROR", "Database error"),
-        LogEntry(None, "ERROR", "Database error"),
-        LogEntry(None, "CRITICAL", "Server unavailable"),
+        LogEntry(timestamp, "ERROR", "Database error"),
+        LogEntry(timestamp, "ERROR", "Database error"),
+        LogEntry(timestamp, "CRITICAL", "Server unavailable"),
     ]
 
     result = get_top_errors(entries)
@@ -43,7 +43,7 @@ def test_get_top_errors_empty():
     """Проверка анализа списка без ошибок."""
 
     entries = [
-        LogEntry(None, "INFO", "Application started"),
+        LogEntry(timestamp, "INFO", "Application started"),
     ]
 
     assert get_top_errors(entries=entries) == []
