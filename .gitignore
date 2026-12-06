@@ -1,5 +1,13 @@
 # Conda virtual environments
 cur1/
 
+# Python cache files and directories
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest cache
+.pytest_cache/
+
 # Generated reports
 reports/
