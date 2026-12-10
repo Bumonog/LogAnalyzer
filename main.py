@@ -111,47 +111,74 @@ def choose_reports():
             print("\nInvalid choice. Please try again.")
 
 
-def save_reports(statistics, selected_reports):
-    """Сохраняет выбранные пользователем отчёты."""
+def save_reports(statistics, selected_reports, report_name="report"):
+    """Сохраняет выбранные отчёты, не перезаписывая существующие."""
 
-    # Если пользователь отказался от сохранения,
-    # сообщаем об этом и завершаем функцию.
     if not selected_reports:
         print("\nReports were not saved.")
         return
 
-    # Создаём папку reports, если она ещё не существует.
     reports_dir = "reports"
 
     try:
+        # Создаём папку reports, если её ещё нет.
         os.makedirs(reports_dir, exist_ok=True)
+
     except OSError as error:
-        print(f"\nError: cannot create reports directory: {error}")
+        print(f"\nError creating reports directory: {error}")
         return
 
-    # Сохраняем TXT, если этот формат был выбран.
-    if "txt" in selected_reports:
-        try:
-            generate_txt_report(statistics, os.path.join(reports_dir, "report.txt"))
-            print("TXT report saved successfully.")
-        except OSError as error:
-            print(f"Error saving TXT report: {error}")
+    # Определяем расширения выбранных форматов.
+    extensions = {"txt": ".txt", "json": ".json", "csv": ".csv"}
 
-    # Сохраняем JSON, если этот формат был выбран.
-    if "json" in selected_reports:
-        try:
-            generate_json_report(statistics, os.path.join(reports_dir, "report.json"))
-            print("JSON report saved successfully.")
-        except OSError as error:
-            print(f"Error saving JSON report: {error}")
+    # Функции для создания отчётов.
+    report_generators = {
+        "txt": generate_txt_report,
+        "json": generate_json_report,
+        "csv": generate_csv_report,
+    }
 
-    # Сохраняем CSV, если этот формат был выбран.
-    if "csv" in selected_reports:
+    # Сохраняем каждый формат отдельно.
+    for report_type in selected_reports:
+        extension = extensions[report_type]
+
         try:
-            generate_csv_report(statistics, os.path.join(reports_dir, "report.csv"))
-            print("CSV report saved successfully.")
+            # Получаем список файлов в папке reports.
+            existing_files = os.listdir(reports_dir)
+
+            # Определяем максимальный номер для текущего формата.
+            max_number = -1
+
+            for file_name in existing_files:
+                # Проверяем файл с исходным именем.
+                if file_name == report_name + extension:
+                    max_number = max(max_number, 0)
+
+                # Проверяем файлы с числовым суффиксом.
+                elif file_name.startswith(report_name + "(") and file_name.endswith(
+                    extension
+                ):
+                    number_part = file_name[len(report_name) + 1 : -len(extension) - 1]
+
+                    if number_part.isdigit():
+                        max_number = max(max_number, int(number_part))
+
+            # Если отчётов этого формата ещё нет,
+            # используем исходное имя без номера.
+            if max_number == -1:
+                current_name = report_name
+            else:
+                current_name = f"{report_name}({max_number + 1})"
+
+            file_path = os.path.join(reports_dir, current_name + extension)
+
+            # Создаём отчёт.
+            report_generators[report_type](statistics, file_path)
+
+            print(f"Report saved: {file_path}")
+
         except OSError as error:
-            print(f"Error saving CSV report: {error}")
+            print(f"Error saving {report_type} report: {error}")
 
 
 def get_log_file_path():
@@ -213,6 +240,33 @@ def get_log_file_path():
         return file_path
 
 
+def get_report_name():
+    """Запрашивает имя отчёта с именем report по умолчанию."""
+
+    while True:
+        report_name = input("\nEnter report name (default: report): ").strip()
+
+        # Если пользователь ничего не ввёл,
+        # используем имя report.
+        if not report_name:
+            return "report"
+
+        # Убираем расширение, если пользователь его указал.
+        report_name = os.path.splitext(report_name)[0]
+
+        # Запрещаем символы, которые нельзя использовать
+        # в имени файла, а также ввод пути к другой папке.
+        invalid_characters = '<>:"/\\|?*'
+
+        if report_name in (".", "..") or any(
+            char in invalid_characters for char in report_name
+        ):
+            print("Invalid file name. Try again.")
+            continue
+
+        return report_name
+
+
 def analyze_log_file():
     """Выполняет анализ выбранного пользователем лог-файла."""
 
@@ -267,8 +321,11 @@ def analyze_log_file():
     # Предлагаем пользователю выбрать форматы отчётов.
     selected_reports = choose_reports()
 
-    # Сохраняем только выбранные отчёты.
-    save_reports(statistics, selected_reports)
+    if selected_reports:
+        report_name = get_report_name()
+        save_reports(statistics, selected_reports, report_name)
+    else:
+        save_reports(statistics, selected_reports)
 
 
 def print_about():
