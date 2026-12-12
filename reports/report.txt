@@ -1,0 +1,32 @@
+LOG ANALYSIS REPORT
+===================
+
+GENERAL STATISTICS
+------------------
+Total records: 21
+Valid records: 20
+Invalid records: 1
+Error count: 7
+Error percentage: 35.0%
+
+STATISTICS BY LEVEL
+-------------------
+TRACE: 2
+DEBUG: 2
+INFO: 6
+WARN: 3
+ERROR: 4
+CRITICAL: 3
+
+STATISTICS BY MODULE
+--------------------
+auth: 5
+database: 5
+api: 4
+payment: 3
+system: 3
+
+TIME RANGE
+----------
+First event: 2026-12-01 09:00:15
+Last event: 2026-12-01 09:19:40
