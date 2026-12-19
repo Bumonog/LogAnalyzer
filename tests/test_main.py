@@ -20,7 +20,7 @@ def test_main_creates_reports(tmp_path, monkeypatch):
     # путь — указать тестовый лог-файл;
     # 4 — сохранить все отчёты;
     # 0 — завершить программу.
-    user_inputs = iter(["1", str(log_file), "4", "0"])
+    user_inputs = iter(["1", str(log_file), "4", "", "0"])
 
     # Подменяем input(), чтобы тест мог автоматически
     # передавать программе подготовленные ответы.
